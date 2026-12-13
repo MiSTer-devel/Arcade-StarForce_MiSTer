@@ -41,6 +41,7 @@ module starforc_board2
    input wire	      BMP1_Ser,
    input wire	      BMP2_Ser,
    input wire	      FLIP,
+   input wire	      flip_osd,
    input wire	      nMEWR,
    output wire	      nSW,
 
@@ -81,10 +82,13 @@ module starforc_board2
 );
 
    wire [7:0] spr_h_deviation;
-   assign spr_h_deviation = 8'hff;
+   // These two offsets make up for the sprite line buffer delays. With the
+   // picture turned by the OSD flip the delays act the other way round.
+   wire	      osd_flipped = FLIP & flip_osd;
+   assign spr_h_deviation = osd_flipped ? 8'h01 : 8'hff;
 
    wire [7:0] spr_v_deviation;
-   assign spr_v_deviation = 8'h01;
+   assign spr_v_deviation = osd_flipped ? 8'hff : 8'h01;
 
    
    reg [8:0]  xH;

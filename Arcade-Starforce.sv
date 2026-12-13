@@ -462,6 +462,7 @@ module emu
       .UDLRTSC ( UDLRTSC ),
       .dipsw ( { sw[0],sw[1]} ),
       .muteki ( status[6] ),
+      .flip_osd ( status[7] ),
       
       );
    
