@@ -35,6 +35,7 @@ module starforc_board3
    input wire         nCS_BGV1,nCS_BGV2,nCS_BGV3,
    input wire [9:0]   bA,
    input wire         FLIP,
+   input wire         flip_osd,
    input wire [7:0]   dcon_in,
    output wire [7:0]  dcon_out,
    output wire [7:0]  rgb_out,
@@ -312,6 +313,7 @@ module starforc_board3
       .SCRL ( SCRL ),
       .bA ( bA ),
       .FLIP ( FLIP ),
+      .flip_osd ( flip_osd ),
       .BGV_CNDx ( BGV3_CNDX ),
       .BGV2_CNDx ( ),
       .DCON_out ( sw12_dout ),
@@ -321,7 +323,10 @@ module starforc_board3
       .SWxs ( sw12s_a ),
       .SWx ( sw12_a ),
       .SW12_a12 ( sw12_a12 ),
-      .l8_cn011_next_cp (l8cp)
+      .l8_cn011_next_cp (l8cp),
+      // this layer's colour latch runs one pixel late; keep it on the same
+      // tile column when the picture is turned by the OSD flip
+      .pal_deviation ( (FLIP & flip_osd) ? 4'he : 4'h0 )
       
       );
 
@@ -417,6 +422,7 @@ module starforc_board3
       .SCRL ( SCRL ),
       .bA ( bA ),
       .FLIP ( FLIP ),
+      .flip_osd ( flip_osd ),
       .BGV_CNDx ( ),
       .BGV2_CNDx ( BGV2_CNDx ),
       .DCON_out ( bg1820_dout ),
@@ -511,6 +517,7 @@ module starforc_board3
       .SCRL ( SCRL ),
       .bA ( bA ),
       .FLIP ( FLIP ),
+      .flip_osd ( flip_osd ),
       .BGV_CNDx ( BGV1_CNCD ),
       .BGV2_CNDx ( ),
       .DCON_out ( bg1517_dout ),
@@ -830,6 +837,7 @@ module bgpart
    input wire [8:0]  SCRL,
    input wire [9:0]  bA,
    input wire        FLIP,
+   input wire        flip_osd,
    output wire       BGV_CNDx,
    output wire       BGV2_CNDx,
    output wire [7:0] DCON_out,
@@ -852,7 +860,11 @@ module bgpart
    
    always @(posedge grpclk1 )
      if ( grpclk2 ) begin
-        if (bc468pe == 0) bc468c <= BGPOS_D + deviation;
+        // The flip line inverts this counter after the scroll value is loaded,
+        // so with the flip line set the board needs the scroll value negated
+        // (the game does this itself on cocktail player 2 turns). The OSD flip
+        // is not known to the game, so negate its value here.
+        if (bc468pe == 0) bc468c <= (flip_osd ? -BGPOS_D : BGPOS_D) + deviation;
         else
           if ( nCMPBLKs2 ) // cep,cet
             begin

@@ -57,7 +57,8 @@ module NANO_STARFORC
   
    input wire [6:0]   UDLRTSC,
    input wire [15:0]  dipsw,
-	input wire muteki
+	input wire muteki,
+	input wire flip_osd
  
    );
 
@@ -150,6 +151,9 @@ module NANO_STARFORC
    wire       CLK6M_a;
    wire       nCMPBLKs2;
    wire       FLIP;
+   wire       FLIP_game;
+   // OSD Flip Screen inverts the board's flip line (latch at d000 bit 0)
+   assign FLIP = FLIP_game ^ flip_osd;
    wire       nMEWR;
    wire [8:0] SCRL;
    wire [7:0] BGPOS;
@@ -216,7 +220,7 @@ module NANO_STARFORC
       .BGV3_CNDX ( BGV3_CNDX ),
       .CLK6M_a ( CLK6M_a ),
       .nCMPBLKs2 ( nCMPBLKs2 ),
-      .FLIP ( FLIP ),
+      .FLIP ( FLIP_game ),
       .nMEWR ( nMEWR ),
       .SCRL ( SCRL ),
       .BGPOS ( BGPOS ),
@@ -279,6 +283,7 @@ module NANO_STARFORC
       .BMP1_Ser ( BMP1_Ser ),
       .BMP2_Ser ( BMP2_Ser ),
       .FLIP ( FLIP ),
+      .flip_osd ( flip_osd ),
       .nMEWR ( nMEWR ),
       .nSW ( nSW ),
 
@@ -341,6 +346,7 @@ module NANO_STARFORC
 
       .bA ( CPU_A[9:0] ),
       .FLIP ( FLIP ),
+      .flip_osd ( flip_osd ),
       .dcon_in ( DCON_out_board1),
       .dcon_out ( DCON_out_board3 ),
 
